@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧩 益智训练康复小游戏</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f0e8; color: #333; min-height: 100vh; }
+.container { max-width: 700px; margin: 0 auto; padding: 20px; }
+
+/* Welcome */
+.welcome { text-align: center; padding: 60px 20px; }
+.welcome h1 { font-size: 2em; color: #5b4a3f; margin-bottom: 10px; }
+.welcome p { font-size: 1.1em; color: #666; margin: 8px 0; }
+.welcome .icon { font-size: 4em; margin-bottom: 20px; }
+
+/* Cards */
+.card { background: white; border-radius: 16px; padding: 24px; margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.card h2 { font-size: 1.3em; color: #5b4a3f; margin-bottom: 16px; border-bottom: 2px solid #f0e6d6; padding-bottom: 8px; }
+.card h3 { font-size: 1.1em; color: #666; margin: 12px 0 8px; }
+
+/* Buttons */
+.btn { display: inline-block; padding: 14px 32px; border: none; border-radius: 12px; font-size: 1.1em; cursor: pointer; transition: all 0.2s; margin: 8px; }
+.btn-primary { background: #4a90d9; color: white; }
+.btn-primary:hover { background: #357abd; transform: translateY(-1px); }
+.btn-secondary { background: #f0e6d6; color: #5b4a3f; }
+.btn-secondary:hover { background: #e0d5c5; }
+.btn-success { background: #5cb85c; color: white; }
+.btn-success:hover { background: #4cae4c; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Progress */
+.progress-bar { background: #e8e0d5; border-radius: 10px; height: 8px; margin: 12px 0; overflow: hidden; }
+.progress-fill { background: linear-gradient(90deg, #4a90d9, #5cb85c); height: 100%; border-radius: 10px; transition: width 0.3s; }
+
+/* Question */
+.question { margin: 16px 0; }
+.question .q-num { color: #999; font-size: 0.9em; margin-bottom: 4px; }
+.question .q-text { font-size: 1.1em; margin-bottom: 12px; line-height: 1.6; }
+
+/* Options */
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option-btn { padding: 12px 16px; border: 2px solid #e8e0d5; border-radius: 10px; background: white; cursor: pointer; font-size: 1em; text-align: left; transition: all 0.2s; }
+.option-btn:hover { border-color: #4a90d9; background: #f0f5ff; }
+.option-btn.selected { border-color: #4a90d9; background: #e0edff; }
+
+/* Input */
+.input-area { margin: 16px 0; }
+.input-area input, .input-area textarea { width: 100%; padding: 12px; border: 2px solid #e8e0d5; border-radius: 10px; font-size: 1.1em; }
+.input-area input:focus, .input-area textarea:focus { outline: none; border-color: #4a90d9; }
+
+/* Score display */
+.score-display { text-align: center; padding: 20px; }
+.score-num { font-size: 3em; font-weight: bold; color: #4a90d9; }
+.score-label { color: #999; font-size: 0.9em; }
+
+/* Memory cards */
+.card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 400px; margin: 16px auto; }
+.mem-card { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 1.8em; border-radius: 12px; cursor: pointer; transition: all 0.2s; border: 3px solid #e8e0d5; background: #faf5ed; user-select: none; }
+.mem-card:hover { border-color: #4a90d9; transform: scale(1.05); }
+.mem-card.revealed { background: #fff; border-color: #5cb85c; }
+.mem-card.matched { background: #e8ffe8; border-color: #5cb85c; opacity: 0.7; }
+.mem-card .card-num { position: absolute; font-size: 0.4em; top: 2px; left: 4px; color: #999; }
+
+/* Report */
+.report-item { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0e6d6; }
+.report-item:last-child { border-bottom: none; }
+.report-bar { flex: 1; margin: 0 12px; }
+.report-bar .bar { background: #e8e0d5; border-radius: 4px; height: 12px; overflow: hidden; }
+.report-bar .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+.report-label { min-width: 80px; font-size: 0.9em; }
+.report-score { min-width: 60px; text-align: right; font-weight: bold; }
+
+/* Comparison */
+.comparison { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 4px 0; }
+.diff-up { color: #5cb85c; }
+.diff-down { color: #e74c3c; }
+.diff-same { color: #999; }
+
+/* Loading */
+.loading { text-align: center; padding: 40px; }
+.loading .spinner { display: inline-block; width: 40px; height: 40px; border: 4px solid #e8e0d5; border-top-color: #4a90d9; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Section titles */
+.section-title { text-align: center; padding: 20px 0; }
+.section-title h2 { color: #5b4a3f; }
+.section-title .emoji { font-size: 2em; }
+
+/* Result emoji */
+.result-emoji { font-size: 3em; text-align: center; margin: 10px 0; }
+.result-level { text-align: center; font-size: 1.3em; font-weight: bold; margin: 8px 0; }
+.result-desc { text-align: center; color: #666; margin: 8px 0 16px; }
+
+/* Responsive */
+@media (max-width: 500px) {
+  .card { padding: 16px; }
+  .card-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .mem-card { font-size: 1.4em; }
+}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <!-- Dynamic content rendered here -->
+</div>
+
+<script>
+// ============ State ============
+const state = {
+  step: 'welcome', // welcome, baseline, gameIntro, games, postAssessment, comparison, done
+  currentPhase: '', // visuospatial, naming, memory, attention, language, abstraction, delayedRecall, orientation
+  questionIndex: 0,
+  mocaScores: {},
+  mocaTotal: 0,
+  postMocaScores: {},
+  postMocaTotal: 0,
+  gameResults: [],
+  // Memory game state
+  memCards: [], memFlipped: [], memMatched: 0, memAttempts: 0,
+  // Current input
+  currentInput: '',
+  // Recommendation
+  baselineRecommendation: '',
+  postRecommendation: ''
+};
+
+const app = document.getElementById('app');
+
+// ============ Render Functions ============
+function render() {
+  switch(state.step) {
+    case 'welcome': renderWelcome(); break;
+    case 'assessment': renderAssessment(); break;
+    case 'recommendation': renderRecommendation(); break;
+    case 'gameIntro': renderGameIntro(); break;
+    case 'game': renderGame(); break;
+    case 'gameReport': renderGameReport(); break;
+    case 'comparison': renderComparison(); break;
+    case 'done': renderDone(); break;
+  }
+}
+
+// ============ Welcome ============
+function renderWelcome() {
+  app.innerHTML = `
+    <div class="welcome">
+      <div class="icon">🧩</div>
+      <h1>益智训练康复小游戏</h1>
+      <p>专为长辈设计的认知康复训练</p>
+      <p>帮助大脑保持活力，每天进步一点点！</p>
+      <div class="card" style="text-align:left; margin-top: 24px;">
+        <h2>📋 今日训练流程</h2>
+        <p>1️⃣ 认知能力评估（约8-10分钟）</p>
+        <p>2️⃣ AI 个性化建议</p>
+        <p>3️⃣ 益智小游戏训练（约10分钟）</p>
+        <p>4️⃣ 训练后复评（约5分钟）</p>
+        <p>5️⃣ 训练效果分析</p>
+        <div style="margin-top:16px; padding:12px; background:#f0e6d6; border-radius:8px;">
+          💡 <b>提示：</b>请放松心态，按第一感觉回答。游戏环节不用紧张，开心玩就好。
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startBaseline()">开始训练 🚀</button>
+    </div>
+  `;
+}
+
+// ============ MoCA Assessment ============
+const mocaQuestions = {
+  visuospatial: [
+    { q: '请想象一个圆形时钟，如果现在是11点10分，时针和分针大致指向什么位置？', opts: ['A. 时针在11，分针在2', 'B. 时针在11和12之间，分针在2', 'C. 时针在12，分针在2'], answer: 1 },
+    { q: '如果您面向北方，您的右手边是什么方向？', opts: ['A. 东', 'B. 南', 'C. 西', 'D. 北'], answer: 0 },
+    { q: '一个正方形有几条边？', opts: ['A. 3条', 'B. 4条', 'C. 5条', 'D. 6条'], answer: 1 },
+    { q: '如果一个杯子在桌子的上面，桌子在杯子的什么位置？', opts: ['A. 上面', 'B. 下面', 'C. 旁边', 'D. 里面'], answer: 1 },
+    { q: '请说出这个序列的下一个数字：2, 4, 6, 8, ?', opts: ['A. 9', 'B. 10', 'C. 11', 'D. 12'], answer: 1 }
+  ],
+  naming: [
+    { q: '一种家养动物，会"喵喵"叫，喜欢吃鱼', type: 'text', answers: ['猫','貓咪','小猫','貓'] },
+    { q: '一种水果，外皮是黄色的，形状弯弯的', type: 'text', answers: ['香蕉'] },
+    { q: '一种昆虫，有翅膀，会采花蜜，颜色很漂亮', type: 'text', answers: ['蝴蝶'] }
+  ],
+  memory: [
+    { q: '请先记住以下5个词语，稍后会提问：\n\n🚂 火车\n🔴 红色\n🌸 花园\n😊 快乐\n🍎 苹果', type: 'info', duration: 5000, label: '记住这些词！' },
+    { q: '干扰任务：从100开始，每次减7，第一个数字是多少？', type: 'input', answer: 93 },
+    { q: '继续减7，第二个数字是多少？', type: 'input', answer: 86 },
+    { q: '继续减7，第三个数字是多少？', type: 'input', answer: 79 },
+    { q: '请回忆刚才让您记住的5个词语之一（任意一个）：', type: 'text', answers: ['火车','红色','花园','快乐','苹果'] }
+  ],
+  attention: [
+    { q: '请重复我说的数字：5, 8, 2', type: 'input', answer: '582', normalize: (v) => v.replace(/[,，\s]/g, '') },
+    { q: '请把下面数字倒着说出来：3, 7, 1', type: 'input', answer: '173', normalize: (v) => v.replace(/[,，\s]/g, '') },
+    { q: '下面句子中有几个字母"a"？\n"The cat sat on a mat and ate a rat"', type: 'input', answer: 5 },
+    { q: '从20开始，每次减3，第3个数字是多少？\n20, 17, 14, ...', type: 'input', answer: 11 },
+    { q: '下面哪个数字最大？\n47, 23, 89, 56, 31', type: 'input', answer: 89 },
+    { q: '"今天不下雨，明天不一定不下雨"\n这句话中"不"字出现了几次？', type: 'input', answer: 3 }
+  ],
+  language: [
+    { q: '请在10秒内尽可能多地说出动物的名字（用逗号分隔，至少5个）：', type: 'list', minCount: 5, halfCount: 3 },
+    { q: '"小明把伞借给了小红"——谁现在有伞？', opts: ['A. 小明', 'B. 小红', 'C. 两个人都有', 'D. 不确定'], answer: 1 },
+    { q: '"画蛇添足"这个成语是什么意思？', opts: ['A. 画得很好', 'B. 做了多余的事', 'C. 很努力', 'D. 很有创意'], answer: 1 }
+  ],
+  abstraction: [
+    { q: '"香蕉"和"苹果"有什么共同点？', opts: ['A. 都是水果', 'B. 都是红色', 'C. 都很贵', 'D. 都是蔬菜'], answer: 0 },
+    { q: '"汽车"和"自行车"有什么共同点？', opts: ['A. 都有轮子，都能代步', 'B. 都需要加油', 'C. 都很快', 'D. 都很贵'], answer: 0 }
+  ],
+  orientation: [
+    { q: '今年是哪一年？', type: 'input', answer: new Date().getFullYear() },
+    { q: '现在是几月份？', type: 'input', answer: new Date().getMonth() + 1 },
+    { q: '今天是几号？', type: 'input', answer: new Date().getDate() },
+    { q: '今天是星期几？（输入数字 日=0, 一=1, ..., 六=6）', type: 'input', answer: new Date().getDay() },
+    { q: '我们现在在哪个城市？', type: 'text', answers: [] },
+    { q: '我们现在在哪个省份？', type: 'text', answers: [] }
+  ]
+};
+
+const phaseNames = {
+  visuospatial: '📐 视空间与执行功能',
+  naming: '🏷️ 命名能力',
+  memory: '🧠 记忆力',
+  attention: '👁️ 注意力',
+  language: '🗣️ 语言能力',
+  abstraction: '💡 抽象推理',
+  orientation: '📍 定向力'
+};
+
+const phaseOrder = ['visuospatial', 'naming', 'memory', 'attention', 'language', 'abstraction', 'orientation'];
+
+function startBaseline() {
+  state.step = 'assessment';
+  state.currentPhase = phaseOrder[0];
+  state.questionIndex = 0;
+  state.mocaScores = {};
+  state.mocaTotal = 0;
+  render();
+}
+
+function renderAssessment() {
+  const phase = state.currentPhase;
+  const questions = mocaQuestions[phase];
+  if (!questions) return;
+
+  const qi = state.questionIndex;
+  if (qi >= questions.length) {
+    // Move to next phase
+    const idx = phaseOrder.indexOf(phase);
+    if (idx < phaseOrder.length - 1) {
+      state.currentPhase = phaseOrder[idx + 1];
+      state.questionIndex = 0;
+      render();
+    } else {
+      // Assessment done
+      state.mocaTotal = Object.values(state.mocaScores).reduce((a, b) => a + b, 0);
+      showScoreReport('首次认知评估（基线）', state.mocaTotal, state.mocaScores);
+    }
+    return;
+  }
+
+  const q = questions[qi];
+  const totalQ = questions.length;
+  const progress = ((qi) / totalQ) * 100;
+
+  let content = `<div class="card">
+    <h2>${phaseNames[phase]}</h2>
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <div class="question">
+      <div class="q-num">第 ${qi + 1}/${totalQ} 题</div>
+      <div class="q-text" style="white-space:pre-line">${q.q}</div>
+    </div>`;
+
+  if (q.type === 'info') {
+    content += `<div style="text-align:center; padding:20px;">
+      <p style="font-size:1.2em; color:#4a90d9;">${q.label}</p>
+      <div style="font-size:2em; margin:16px 0;" id="countdown">${Math.round(q.duration/1000)}</div>
+      <button class="btn btn-primary" id="nextBtn" disabled>时间到后点这里</button>
+    </div>`;
+  } else if (q.opts) {
+    content += `<div class="options">`;
+    q.opts.forEach((opt, i) => {
+      content += `<button class="option-btn" onclick="selectOption(${i})">${opt}</button>`;
+    });
+    content += `</div>`;
+  } else {
+    content += `<div class="input-area">
+      <input type="text" id="answerInput" placeholder="请输入您的答案" onkeydown="if(event.key==='Enter')submitInput()">
+    </div>
+    <button class="btn btn-primary" onclick="submitInput()">确认</button>`;
+  }
+
+  content += `</div>`;
+  app.innerHTML = content;
+
+  // Handle info type countdown
+  if (q.type === 'info') {
+    let remaining = q.duration / 1000;
+    const cd = document.getElementById('countdown');
+    const nb = document.getElementById('nextBtn');
+    const timer = setInterval(() => {
+      remaining--;
+      cd.textContent = remaining;
+      if (remaining <= 0) {
+        clearInterval(timer);
+        cd.textContent = '⏰';
+        nb.disabled = false;
+        nb.textContent = '准备好了，继续';
+        nb.onclick = () => {
+          state.mocaScores[phase] = (state.mocaScores[phase] || 0);
+          state.questionIndex = qi + 1;
+          render();
+        };
+      }
+    }, 1000);
+  }
+
+  // Focus input
+  setTimeout(() => { const inp = document.getElementById('answerInput'); if(inp) inp.focus(); }, 100);
+}
+
+function selectOption(idx) {
+  const phase = state.currentPhase;
+  const q = mocaQuestions[phase][state.questionIndex];
+  if (idx === q.answer) {
+    state.mocaScores[phase] = (state.mocaScores[phase] || 0) + 1;
+  }
+  state.questionIndex++;
+  render();
+}
+
+function submitInput() {
+  const inp = document.getElementById('answerInput');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+
+  const phase = state.currentPhase;
+  const q = mocaQuestions[phase][state.questionIndex];
+
+  let correct = false;
+  if (q.type === 'text') {
+    correct = q.answers.length === 0 ? (val.length > 0) : q.answers.some(a => val.includes(a));
+  } else if (q.type === 'list') {
+    const items = val.split(/[,，\s]+/).filter(a => a.length > 0);
+    if (items.length >= q.minCount) correct = true;
+    else if (items.length >= q.halfCount) {
+      state.mocaScores[phase] = (state.mocaScores[phase] || 0) + 0.5;
+      state.questionIndex++;
+      render();
+      return;
+    }
+  } else {
+    const userVal = q.normalize ? q.normalize(val) : parseInt(val);
+    correct = userVal === (q.normalize ? q.normalize(String(q.answer)) : q.answer);
+  }
+
+  if (correct) state.mocaScores[phase] = (state.mocaScores[phase] || 0) + 1;
+  state.questionIndex++;
+  render();
+}
+
+function showScoreReport(label, total, scores) {
+  let emoji, level, desc;
+  if (total >= 26) { emoji = '✅'; level = '认知功能正常'; desc = '继续保持日常锻炼！'; }
+  else if (total >= 18) { emoji = '⚠️'; level = '轻度认知障碍'; desc = '建议加强认知训练。'; }
+  else { emoji = '🔴'; level = '中重度认知障碍风险'; desc = '建议尽快就医做进一步检查。'; }
+
+  const domainNames = {
+    visuospatial: '视空间与执行功能', naming: '命名能力', memory: '记忆力',
+    attention: '注意力', language: '语言能力', abstraction: '抽象推理', orientation: '定向力'
+  };
+  const maxScores = { visuospatial: 5, naming: 3, memory: 5, attention: 6, language: 3, abstraction: 2, orientation: 6 };
+
+  let details = '';
+  for (const [key, val] of Object.entries(scores)) {
+    const max = maxScores[key] || 5;
+    const pct = (val / max) * 100;
+    const color = pct >= 80 ? '#5cb85c' : pct >= 60 ? '#f0ad4e' : '#e74c3c';
+    details += `<div class="report-item">
+      <div class="report-label">${domainNames[key] || key}</div>
+      <div class="report-bar"><div class="bar"><div class="bar-fill" style="width:${pct}%; background:${color}"></div></div></div>
+      <div class="report-score">${val}/${max}</div>
+    </div>`;
+  }
+
+  app.innerHTML = `
+    <div class="card">
+      <h2>${label}</h2>
+      <div class="result-emoji">${emoji}</div>
+      <div class="score-num">${total}</div>
+      <div class="score-label">/ 30 分</div>
+      <div class="result-level">${level}</div>
+      <div class="result-desc">${desc}</div>
+      <h3>各维度得分</h3>
+      ${details}
+    </div>
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="getBaselineRecommend()">获取 AI 建议 🤖</button>
+    </div>
+  `;
+}
+
+// ============ Recommendation ============
+async function getBaselineRecommend() {
+  state.step = 'recommendation';
+  state.baselineRecommendation = '';
+  const baselineGames = {
+    games: [
+      { name: '记忆翻牌', score: 0, maxScore: 10 },
+      { name: '数字接龙', score: 0, maxScore: 10 },
+      { name: '词语接龙', score: 0, maxScore: 10 },
+      { name: '找规律', score: 0, maxScore: 10 },
+      { name: '颜色挑战', score: 0, maxScore: 10 }
+    ],
+    totalScore: 0, maxTotal: 50
+  };
+  await fetchRecommendation(state.mocaTotal, state.mocaScores, baselineGames, true);
+}
+
+async function fetchRecommendation(mocaTotal, mocaResults, gameResults, isFirst) {
+  app.innerHTML = `<div class="loading"><div class="spinner"></div><p style="margin-top:16px">🤖 AI 正在生成个性化建议...</p><p style="color:#999">请稍等</p></div>`;
+
+  try {
+    const resp = await fetch('/api/recommend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mocaScore: mocaTotal, mocaResults, gameResults, isFirst })
+    });
+    const data = await resp.json();
+    if (data.success) {
+      state.baselineRecommendation = data.content;
+    } else {
+      state.baselineRecommendation = '⚠️ ' + (data.error || '无法获取建议');
+    }
+  } catch (e) {
+    state.baselineRecommendation = '⚠️ 无法连接AI服务：' + e.message;
+  }
+
+  render();
+}
+
+function renderRecommendation() {
+  const content = state.baselineRecommendation || '加载中...';
+  const formatted = content.split('\n').map(line => `<p style="margin:4px 0; line-height:1.8">${line}</p>`).join('');
+  app.innerHTML = `
+    <div class="card">
+      <h2>🤖 AI 个性化建议</h2>
+      <div style="line-height:1.8">${formatted}</div>
+    </div>
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="startGames()">开始游戏训练 🎮</button>
+    </div>
+  `;
+}
+
+// ============ Games ============
+function startGames() {
+  state.step = 'gameIntro';
+  state.gameResults = [];
+  render();
+}
+
+function renderGameIntro() {
+  app.innerHTML = `
+    <div class="card">
+      <h2>🎮 认知训练小游戏</h2>
+      <p>共5个小游戏，每个满分10分。</p>
+      <p>游戏难度适中，适合日常认知康复训练。</p>
+      <p style="margin-top:16px; padding:12px; background:#f0e6d6; border-radius:8px;">
+        💡 放松心情，开心玩游戏！
+      </p>
+    </div>
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="startGame(0)">开始第一个游戏 🚀</button>
+    </div>
+  `;
+}
+
+function startGame(idx) {
+  state.step = 'game';
+  state.currentGameIdx = idx;
+  render();
+}
+
+function renderGame() {
+  const idx = state.currentGameIdx;
+  switch(idx) {
+    case 0: renderMemoryCardGame(); break;
+    case 1: renderNumberChainGame(); break;
+    case 2: renderWordChainGame(); break;
+    case 3: renderPatternGame(); break;
+    case 4: renderStroopGame(); break;
+    default: finishGames(); break;
+  }
+}
+
+// -- Memory Card Game --
+function renderMemoryCardGame() {
+  const cards = ['🌸','🌺','🌻','🌹','🍎','🍊'];
+  if (state.memCards.length === 0) {
+    const pairs = [...cards, ...cards];
+    state.memCards = pairs.sort(() => Math.random() - 0.5).map((c, i) => ({ id: i, emoji: c, revealed: false, matched: false }));
+    state.memFlipped = [];
+    state.memMatched = 0;
+    state.memAttempts = 0;
+  }
+
+  let grid = '';
+  state.memCards.forEach((c, i) => {
+    const cls = c.matched ? 'matched' : c.revealed ? 'revealed' : '';
+    const display = c.revealed || c.matched ? c.emoji : '❓';
+    grid += `<div class="mem-card ${cls}" onclick="flipCard(${i})" id="mc${i}"><span>${display}</span></div>`;
+  });
+
+  app.innerHTML = `
+    <div class="card">
+      <h2>🃏 记忆翻牌</h2>
+      <p style="text-align:center; color:#666">翻开两张相同的卡片即可配对</p>
+      <div class="card-grid">${grid}</div>
+      <p style="text-align:center; color:#999">已配对: ${state.memMatched}/${cards.length} | 尝试次数: ${state.memAttempts}</p>
+    </div>
+  `;
+}
+
+function flipCard(idx) {
+  const card = state.memCards[idx];
+  if (card.revealed || card.matched) return;
+  if (state.memFlipped.length >= 2) return;
+
+  card.revealed = true;
+  state.memFlipped.push(idx);
+
+  if (state.memFlipped.length === 2) {
+    state.memAttempts++;
+    const [a, b] = state.memFlipped;
+    if (state.memCards[a].emoji === state.memCards[b].emoji) {
+      state.memCards[a].matched = true;
+      state.memCards[b].matched = true;
+      state.memMatched++;
+      state.memFlipped = [];
+      renderMemoryCardGame();
+      if (state.memMatched >= 6) {
+        const score = Math.max(0, 10 - (state.memAttempts - 6));
+        state.gameResults.push({ name: '记忆翻牌', score, maxScore: 10 });
+        setTimeout(() => nextGame(1), 800);
+      }
+    } else {
+      setTimeout(() => {
+        state.memCards[a].revealed = false;
+        state.memCards[b].revealed = false;
+        state.memFlipped = [];
+        renderMemoryCardGame();
+      }, 800);
+    }
+  }
+}
+
+// -- Number Chain Game --
+function renderNumberChainGame() {
+  if (!state.numChainState) {
+    state.numChainState = { round: 1, total: 5, score: 0, currentQ: null, answered: false };
+  }
+  const s = state.numChainState;
+
+  if (s.round > s.total || s.answered) {
+    state.gameResults.push({ name: '数字接龙', score: Math.min(s.score, 10), maxScore: 10 });
+    setTimeout(() => nextGame(2), 800);
+    return;
+  }
+
+  let q, answer;
+  if (s.round % 3 === 0) {
+    const a = randInt(2, 9), b = randInt(2, 9);
+    q = `${a} × ${b} = ?`; answer = a * b;
+  } else {
+    const op = Math.random() > 0.5 ? '+' : '-';
+    const a = randInt(10, 99), b = randInt(1, 20);
+    if (op === '+') { q = `${a} + ${b} = ?`; answer = a + b; }
+    else { q = `${a} - ${b} = ?`; answer = a - b; }
+  }
+  s.currentQ = { q, answer, start: Date.now() };
+
+  app.innerHTML = `
+    <div class="card">
+      <h2>🔢 数字接龙</h2>
+      <div class="progress-bar"><div class="progress-fill" style="width:${(s.round/s.total)*100}%"></div></div>
+      <div class="question">
+        <div class="q-num">第 ${s.round}/${s.total} 轮</div>
+        <div class="q-text" style="font-size:1.5em; text-align:center; margin:20px 0;">${q}</div>
+      </div>
+      <div class="input-area">
+        <input type="number" id="numAnswer" placeholder="请输入答案" onkeydown="if(event.key==='Enter')submitNumAnswer()">
+      </div>
+      <button class="btn btn-primary" onclick="submitNumAnswer()">确认</button>
+    </div>
+  `;
+  setTimeout(() => { const inp = document.getElementById('numAnswer'); if(inp) inp.focus(); }, 100);
+}
+
+function submitNumAnswer() {
+  const inp = document.getElementById('numAnswer');
+  if (!inp) return;
+  const val = parseInt(inp.value);
+  const s = state.numChainState;
+  if (isNaN(val)) return;
+
+  const elapsed = (Date.now() - s.currentQ.start) / 1000;
+  if (val === s.currentQ.answer) {
+    const bonus = elapsed < 5 ? 2 : elapsed < 10 ? 1 : 0;
+    s.score += 2 + bonus;
+    alert(`✅ 正确！${bonus > 0 ? '速度加分: +' + bonus : ''}`);
+  } else {
+    alert(`❌ 答案是 ${s.currentQ.answer}`);
+  }
+
+  s.round++;
+  s.answered = true;
+  renderNumberChainGame();
+  s.answered = false;
+}
+
+// -- Word Chain Game --
+function renderWordChainGame() {
+  if (!state.wordChainState) {
+    state.wordChainState = { round: 1, total: 5, score: 0, currentWord: '苹果' };
+  }
+  const s = state.wordChainState;
+
+  if (s.round > s.total) {
+    state.gameResults.push({ name: '词语接龙', score: Math.min(s.score, 10), maxScore: 10 });
+    setTimeout(() => nextGame(3), 800);
+    return;
+  }
+
+  const lastChar = s.currentWord[s.currentWord.length - 1];
+  app.innerHTML = `
+    <div class="card">
+      <h2>📝 词语接龙</h2>
+      <div class="progress-bar"><div class="progress-fill" style="width:${(s.round/s.total)*100}%"></div></div>
+      <div class="question">
+        <div class="q-num">第 ${s.round}/${s.total} 轮</div>
+        <div class="q-text" style="font-size:1.3em; text-align:center; margin:20px 0;">
+          请以 <b>"${lastChar}"</b> 开头说一个词
+        </div>
+      </div>
+      <div class="input-area">
+        <input type="text" id="wordAnswer" placeholder="请输入以「${lastChar}」开头的词" onkeydown="if(event.key==='Enter')submitWordAnswer()">
+      </div>
+      <button class="btn btn-primary" onclick="submitWordAnswer()">确认</button>
+    </div>
+  `;
+  setTimeout(() => { const inp = document.getElementById('wordAnswer'); if(inp) inp.focus(); }, 100);
+}
+
+function submitWordAnswer() {
+  const inp = document.getElementById('wordAnswer');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+
+  const s = state.wordChainState;
+  const lastChar = s.currentWord[s.currentWord.length - 1];
+  if (val.startsWith(lastChar) && val.length >= 2) {
+    s.score += 2;
+    s.currentWord = val;
+    alert('✅ 很好！');
+  } else {
+    alert(`❌ 需要以"${lastChar}"开头，且至少2个字`);
+  }
+  s.round++;
+  renderWordChainGame();
+}
+
+// -- Pattern Game --
+function renderPatternGame() {
+  if (!state.patternState) {
+    const patterns = [
+      { seq: '1, 3, 5, 7, ?', answer: '9', hint: '每次加2' },
+      { seq: '2, 4, 8, 16, ?', answer: '32', hint: '每次乘以2' },
+      { seq: '甲, 乙, 丙, 丁, ?', answer: '戊', hint: '天干顺序' },
+      { seq: '子, 丑, 寅, 卯, ?', answer: '辰', hint: '地支顺序' },
+      { seq: '3, 6, 9, 12, ?', answer: '15', hint: '每次加3' },
+      { seq: '100, 90, 80, 70, ?', answer: '60', hint: '每次减10' },
+      { seq: '一, 二, 三, 四, ?', answer: '五', hint: '数字顺序' },
+      { seq: '东, 南, 西, ?', answer: '北', hint: '方向顺序' }
+    ];
+    state.patternState = { patterns: patterns.sort(() => Math.random() - 0.5).slice(0, 5), round: 0, score: 0 };
+  }
+  const s = state.patternState;
+
+  if (s.round >= s.patterns.length) {
+    state.gameResults.push({ name: '找规律', score: Math.min(s.score, 10), maxScore: 10 });
+    setTimeout(() => nextGame(4), 800);
+    return;
+  }
+
+  const p = s.patterns[s.round];
+  app.innerHTML = `
+    <div class="card">
+      <h2>🔍 找规律</h2>
+      <div class="progress-bar"><div class="progress-fill" style="width:${(s.round/s.patterns.length)*100}%"></div></div>
+      <div class="question">
+        <div class="q-num">第 ${s.round + 1}/${s.patterns.length} 轮</div>
+        <div class="q-text" style="font-size:1.3em; text-align:center; margin:20px 0; font-family: monospace;">${p.seq}</div>
+      </div>
+      <div class="input-area">
+        <input type="text" id="patternAnswer" placeholder="下一个是什么？" onkeydown="if(event.key==='Enter')submitPatternAnswer()">
+      </div>
+      <button class="btn btn-primary" onclick="submitPatternAnswer()">确认</button>
+    </div>
+  `;
+  setTimeout(() => { const inp = document.getElementById('patternAnswer'); if(inp) inp.focus(); }, 100);
+}
+
+function submitPatternAnswer() {
+  const inp = document.getElementById('patternAnswer');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+
+  const s = state.patternState;
+  const p = s.patterns[s.round];
+  if (val.includes(p.answer)) {
+    s.score += 2;
+    alert('✅ 正确！');
+  } else {
+    alert(`❌ 答案是 ${p.answer}（${p.hint}）`);
+  }
+  s.round++;
+  renderPatternGame();
+}
+
+// -- Stroop Game --
+function renderStroopGame() {
+  if (!state.stroopState) {
+    state.stroopState = { round: 0, total: 5, score: 0 };
+  }
+  const s = state.stroopState;
+
+  if (s.round >= s.total) {
+    state.gameResults.push({ name: '颜色挑战', score: Math.min(s.score, 10), maxScore: 10 });
+    setTimeout(finishGames, 800);
+    return;
+  }
+
+  const colors = [{ name: '红色', code: 1 }, { name: '蓝色', code: 2 }, { name: '绿色', code: 3 }, { name: '黄色', code: 4 }, { name: '白色', code: 5 }];
+  const display = colors[randInt(0, 4)];
+  let text = colors[randInt(0, 4)];
+  if (Math.random() > 0.5) text = colors.filter(c => c.code !== display.code)[randInt(0, 3)];
+  s.current = { display, text, start: Date.now() };
+
+  const colorEmojis = { '红色': '🔴', '蓝色': '🔵', '绿色': '🟢', '黄色': '🟡', '白色': '⚪' };
+
+  let buttons = '';
+  colors.forEach(c => {
+    buttons += `<button class="option-btn" onclick="submitStroop(${c.code})">${colorEmojis[c.name]} ${c.name} = ${c.code}</button>`;
+  });
+
+  app.innerHTML = `
+    <div class="card">
+      <h2>🎨 颜色-文字挑战</h2>
+      <div class="progress-bar"><div class="progress-fill" style="width:${(s.round/s.total)*100}%"></div></div>
+      <div class="question">
+        <div class="q-num">第 ${s.round + 1}/${s.total} 轮</div>
+        <p style="color:#999; text-align:center; margin:16px 0">文字显示的是一种颜色，但我想问的是另一种颜色。请回答我想问的颜色对应的数字。</p>
+        <div style="text-align:center; margin:16px 0;">
+          <p style="font-size:0.9em; color:#999">文字显示：${text.name}</p>
+          <p style="font-size:1.3em; font-weight:bold">我想问的颜色是「${display.name}」</p>
+        </div>
+        <p style="text-align:center; color:#666">红色=1, 蓝色=2, 绿色=3, 黄色=4, 白色=5</p>
+      </div>
+      <div class="options">${buttons}</div>
+    </div>
+  `;
+}
+
+function submitStroop(code) {
+  const s = state.stroopState;
+  const elapsed = (Date.now() - s.current.start) / 1000;
+  if (code === s.current.display.code) {
+    const bonus = elapsed < 3 ? 1 : 0;
+    s.score += 2 + bonus;
+    alert(`✅ 正确！${bonus ? '速度加分' : ''}`);
+  } else {
+    alert(`❌ 正确答案是 ${s.current.display.code}`);
+  }
+  s.round++;
+  renderStroopGame();
+}
+
+function finishGames() {
+  state.step = 'gameReport';
+  render();
+}
+
+function renderGameReport() {
+  const total = state.gameResults.reduce((a, g) => a + g.score, 0);
+  const max = state.gameResults.reduce((a, g) => a + g.maxScore, 0);
+  const pct = Math.round((total / max) * 100);
+
+  let details = '';
+  const colors = ['#5cb85c', '#5cb85c', '#4a90d9', '#f0ad4e', '#e74c3c'];
+  state.gameResults.forEach((g, i) => {
+    const pct2 = (g.score / g.maxScore) * 100;
+    details += `<div class="report-item">
+      <div class="report-label">${g.name}</div>
+      <div class="report-bar"><div class="bar"><div class="bar-fill" style="width:${pct2}%; background:${colors[i]}"></div></div></div>
+      <div class="report-score">${g.score}/${g.maxScore}</div>
+    </div>`;
+  });
+
+  let emoji = '🫂', msg = '需要加强训练，不要灰心！';
+  if (pct >= 80) { emoji = '🌟'; msg = '表现优秀！认知反应敏捷。'; }
+  else if (pct >= 60) { emoji = '👍'; msg = '表现良好，继续保持。'; }
+  else if (pct >= 40) { emoji = '💪'; msg = '表现一般，建议多做训练。'; }
+
+  app.innerHTML = `
+    <div class="card">
+      <h2>🎮 游戏训练报告</h2>
+      ${details}
+      <div class="result-emoji">${emoji}</div>
+      <div class="score-num">${total}/${max}</div>
+      <div class="result-level">(${pct}%)</div>
+      <div class="result-desc">${msg}</div>
+    </div>
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="startPostAssessment()">开始训练后复评 📋</button>
+    </div>
+  `;
+}
+
+// ============ Post Assessment ============
+function startPostAssessment() {
+  state.step = 'assessment';
+  state.currentPhase = phaseOrder[0];
+  state.questionIndex = 0;
+  state.mocaScores = {};
+  state.mocaTotal = 0;
+  // Reset game states
+  state.memCards = [];
+  state.numChainState = null;
+  state.wordChainState = null;
+  state.patternState = null;
+  state.stroopState = null;
+
+  // Override renderAssessment to store in post state
+  state.isPostAssessment = true;
+  render();
+}
+
+// Override submit functions for post assessment
+const origSelectOption = selectOption;
+window.selectOption = function(idx) {
+  const phase = state.currentPhase;
+  const q = mocaQuestions[phase][state.questionIndex];
+  if (idx === q.answer) {
+    state.mocaScores[phase] = (state.mocaScores[phase] || 0) + 1;
+  }
+  state.questionIndex++;
+  render();
+};
+
+window.submitInput = function() {
+  const inp = document.getElementById('answerInput');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+
+  const phase = state.currentPhase;
+  const q = mocaQuestions[phase][state.questionIndex];
+
+  let correct = false;
+  if (q.type === 'text') {
+    correct = q.answers.length === 0 ? (val.length > 0) : q.answers.some(a => val.includes(a));
+  } else if (q.type === 'list') {
+    const items = val.split(/[,，\s]+/).filter(a => a.length > 0);
+    if (items.length >= q.minCount) correct = true;
+    else if (items.length >= q.halfCount) {
+      state.mocaScores[phase] = (state.mocaScores[phase] || 0) + 0.5;
+      state.questionIndex++;
+      render();
+      return;
+    }
+  } else {
+    const userVal = q.normalize ? q.normalize(val) : parseInt(val);
+    correct = userVal === (q.normalize ? q.normalize(String(q.answer)) : q.answer);
+  }
+
+  if (correct) state.mocaScores[phase] = (state.mocaScores[phase] || 0) + 1;
+  state.questionIndex++;
+  render();
+};
+
+// Check if assessment is done (for post)
+const origRenderAssessment = renderAssessment;
+
+// We need to modify renderAssessment to handle both baseline and post
+// Let's add a check in the render flow
+(function() {
+  const orig = window.renderAssessment;
+})();
+
+// The showScoreReport function needs to handle post assessment
+const origShowScore = showScoreReport;
+showScoreReport = function(label, total, scores) {
+  let emoji, level, desc;
+  if (total >= 26) { emoji = '✅'; level = '认知功能正常'; desc = '继续保持日常锻炼！'; }
+  else if (total >= 18) { emoji = '⚠️'; level = '轻度认知障碍'; desc = '建议加强认知训练。'; }
+  else { emoji = '🔴'; level = '中重度认知障碍风险'; desc = '建议尽快就医做进一步检查。'; }
+
+  const domainNames = {
+    visuospatial: '视空间与执行功能', naming: '命名能力', memory: '记忆力',
+    attention: '注意力', language: '语言能力', abstraction: '抽象推理', orientation: '定向力'
+  };
+  const maxScores = { visuospatial: 5, naming: 3, memory: 5, attention: 6, language: 3, abstraction: 2, orientation: 6 };
+
+  let details = '';
+  for (const [key, val] of Object.entries(scores)) {
+    const max = maxScores[key] || 5;
+    const pct = (val / max) * 100;
+    const color = pct >= 80 ? '#5cb85c' : pct >= 60 ? '#f0ad4e' : '#e74c3c';
+    details += `<div class="report-item">
+      <div class="report-label">${domainNames[key] || key}</div>
+      <div class="report-bar"><div class="bar"><div class="bar-fill" style="width:${pct}%; background:${color}"></div></div></div>
+      <div class="report-score">${val}/${max}</div>
+    </div>`;
+  }
+
+  if (state.isPostAssessment) {
+    state.postMocaTotal = total;
+    state.postMocaScores = { ...scores };
+    state.isPostAssessment = false;
+    state.step = 'comparison';
+    render();
+  } else {
+    state.mocaTotal = total;
+    state.mocaScores = { ...scores };
+    app.innerHTML = `
+      <div class="card">
+        <h2>${label}</h2>
+        <div class="result-emoji">${emoji}</div>
+        <div class="score-num">${total}</div>
+        <div class="score-label">/ 30 分</div>
+        <div class="result-level">${level}</div>
+        <div class="result-desc">${desc}</div>
+        <h3>各维度得分</h3>
+        ${details}
+      </div>
+      <div style="text-align:center">
+        <button class="btn btn-primary" onclick="getBaselineRecommend()">获取 AI 建议 🤖</button>
+      </div>
+    `;
+  }
+};
+
+// ============ Comparison ============
+function renderComparison() {
+  const diff = state.postMocaTotal - state.mocaTotal;
+  const domainNames = {
+    visuospatial: '视空间与执行', naming: '命名', memory: '记忆',
+    attention: '注意力', language: '语言', abstraction: '抽象推理', orientation: '定向力'
+  };
+  const maxScores = { visuospatial: 5, naming: 3, memory: 5, attention: 6, language: 3, abstraction: 2, orientation: 6 };
+
+  let comparisons = '';
+  for (const [key, post] of Object.entries(state.postMocaScores)) {
+    const base = state.mocaScores[key] || 0;
+    const d = post - base;
+    const arrow = d > 0 ? '↑' : d < 0 ? '↓' : '→';
+    const cls = d > 0 ? 'diff-up' : d < 0 ? 'diff-down' : 'diff-same';
+    const max = maxScores[key] || 5;
+    const pctBase = (base / max) * 100;
+    const pctPost = (post / max) * 100;
+    comparisons += `
+      <div class="comparison">
+        <div style="text-align:right">
+          <span style="color:#999; font-size:0.85em">${domainNames[key] || key}</span><br>
+          <span style="font-weight:bold">${base}/${max}</span>
+        </div>
+        <div class="${cls}" style="font-size:1.2em">${arrow}</div>
+        <div style="text-align:left">
+          <span style="font-weight:bold">${post}/${max}</span>
+        </div>
+      </div>`;
+  }
+
+  let diffEmoji = '💪', diffMsg = '不要灰心，认知训练需要长期坚持。';
+  if (diff > 0) { diffEmoji = '🌟'; diffMsg = '太棒了！训练后认知评估有提升！'; }
+  else if (diff === 0) { diffEmoji = '👍'; diffMsg = '保持稳定，继续坚持训练。'; }
+
+  app.innerHTML = `
+    <div class="card">
+      <h2>📈 训练效果对比</h2>
+      <div class="comparison" style="border-bottom:2px solid #f0e6d6; padding-bottom:16px; margin-bottom:12px;">
+        <div style="text-align:center">
+          <div style="color:#999; font-size:0.85em">首次评估</div>
+          <div style="font-size:1.5em; font-weight:bold">${state.mocaTotal}/30</div>
+        </div>
+        <div style="font-size:1.5em">${diffEmoji}</div>
+        <div style="text-align:center">
+          <div style="color:#999; font-size:0.85em">训练后评估</div>
+          <div style="font-size:1.5em; font-weight:bold">${state.postMocaTotal}/30</div>
+        </div>
+      </div>
+      <div style="text-align:center; font-size:1.2em; margin:12px 0;">
+        变化: <b class="${diff > 0 ? 'diff-up' : diff < 0 ? 'diff-down' : 'diff-same'}">${diff > 0 ? '+' : ''}${diff}分</b>
+      </div>
+      <p style="text-align:center; color:#666">${diffMsg}</p>
+      <h3 style="margin-top:20px">各维度变化</h3>
+      ${comparisons}
+    </div>
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="getPostRecommend()">获取训练后 AI 建议 🤖</button>
+    </div>
+  `;
+}
+
+async function getPostRecommend() {
+  await fetchRecommendation(state.postMocaTotal, state.postMocaScores, {
+    games: state.gameResults,
+    totalScore: state.gameResults.reduce((a, g) => a + g.score, 0),
+    maxTotal: state.gameResults.reduce((a, g) => a + g.maxScore, 0)
+  }, false);
+  state.step = 'done';
+  render();
+}
+
+// ============ Done ============
+function renderDone() {
+  const content = state.baselineRecommendation || '无建议内容';
+  const formatted = content.split('\n').map(line => `<p style="margin:4px 0; line-height:1.8">${line}</p>`).join('');
+  app.innerHTML = `
+    <div class="card">
+      <h2>🤖 训练后 AI 建议</h2>
+      <div style="line-height:1.8">${formatted}</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:2em">🧩</div>
+      <h2>🎉 今日训练完成！</h2>
+      <p>记住：</p>
+      <p>• 每天坚持训练，大脑会越来越灵活</p>
+      <p>• 保持社交，多和家人朋友聊天</p>
+      <p>• 规律作息，健康饮食</p>
+      <p>• 定期做评估，追踪进步</p>
+      <p style="margin-top:16px; font-size:1.2em; color:#4a90d9">祝您健康长寿，天天开心！</p>
+      <button class="btn btn-success" onclick="resetAll()" style="margin-top:16px">重新开始 🔄</button>
+    </div>
+  `;
+}
+
+// ============ Helpers ============
+function nextGame(nextIdx) {
+  if (nextIdx >= 5) {
+    finishGames();
+  } else {
+    state.currentGameIdx = nextIdx;
+    render();
+  }
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function resetAll() {
+  state.step = 'welcome';
+  state.mocaScores = {};
+  state.mocaTotal = 0;
+  state.postMocaScores = {};
+  state.postMocaTotal = 0;
+  state.gameResults = [];
+  state.memCards = [];
+  state.numChainState = null;
+  state.wordChainState = null;
+  state.patternState = null;
+  state.stroopState = null;
+  state.baselineRecommendation = '';
+  state.postRecommendation = '';
+  state.isPostAssessment = false;
+  render();
+}
+
+// ============ Init ============
+render();
+</script>
+</body>
+</html>
